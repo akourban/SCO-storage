@@ -112,12 +112,12 @@ void init_config(){
   s=0;
   nhsc=0;
 
-  for (i=0;i<=NL+1;i++)
-    for (j=0;j<=NC+1;j++)
+  for (size_t i=0;i<=NL+1;i++)
+    for (size_t j=0;j<=NC+1;j++)
       tab[i][j]=0;
 
-  for (i=1;i<=NL;i++)
-    for (j=1;j<=NC;j++){
+  for (size_t i=1;i<=NL;i++)
+    for (size_t j=1;j<=NC;j++){
       tab[i][j]=-1;
 
       if (((double)rand()/(RAND_MAX+1.)) >= 0.5){
@@ -125,27 +125,27 @@ void init_config(){
         nhs++;
       }
     }
-    for (i=1;i<=NL;i++)
-      for (j=1;j<=NC;j++){
+    for (size_t i=1;i<=NL;i++)
+      for (size_t j=1;j<=NC;j++){
         s_v=tab[i+1][j]+tab[i-1][j]+tab[i][j+1]+tab[i][j-1];
         s=s+tab[i][j]*s_v ;
       }
       
       s=s/2;
 
-    for (j=1;j<=NC;j++){
+    for (size_t j=1;j<=NC;j++){
       if (tab[1][j] == 1) nhsc ++;
       if (tab[NL][j] == 1) nhsc++;  
     }
 
-    for (i=2;i<=NL-1;i++){
+    for (size_t i=2;i<=NL-1;i++){
       if (tab[i][1]==1) nhsc++;
       if (tab[i][NC] ==1) nhsc++;
     }
 
-    for (i=0;i<=NL+1;i++){
+    for (size_t i=0;i<=NL+1;i++){
       printf (" \n ");
-      for (j=0;j<=NC+1;j++)
+      for (size_t j=0;j<=NC+1;j++)
         printf( "%3d ", tab[i][j]);
     }
  }
@@ -160,8 +160,8 @@ void init_densite(){
 void ligcol(){
   int i,j,k,ii;
   ii=1;
-  for (i=1;i<=NL;i++){
-    for (j=1;j<=NC;j++){
+  for (size_t i=1;i<=NL;i++){
+    for (size_t j=1;j<=NC;j++){
       lig[ii]=i;
       col[ii]=j;
       ii++;
@@ -180,9 +180,9 @@ void imprimer(){
     exit(1);
   }
 
-  for (i=0;i<=NSITES;i++)
-    for (j=0;j<=S_MAX;j++)
-      for (k=0;k<=nhsc_max;k++){
+  for (size_t i=0;i<=NSITES;i++)
+    for (size_t j=0;j<=S_MAX;j++)
+      for (size_t k=0;k<=nhsc_max;k++){
         msc=index_2D(i,j,k,NSITES,sizeC,smax,size2D);
         if (msc>=0 && msc<size2D && d[msc]!=1.)
           n1++;
@@ -191,12 +191,12 @@ void imprimer(){
   fprintf(sortie,"%d\n",n1);
   printf(" \n nombre de lignes de densité %d\n",n1);
 
-  for (i=0;i<=NSITES;i++)
-    for (j=0;j<=S_MAX;j++)
-      for (k=0;k<=nhsc_max;k++){
+  for (size_t i=0;i<=NSITES;i++)
+    for (size_t j=0;j<=S_MAX;j++)
+      for (size_t k=0;k<=nhsc_max;k++){
         msc=index_2D(i,j,k,NSITES,sizeC,smax,size2D);
         if (msc>=0 && msc<size2D && d[msc]!=1.){
-          fprintf(sortie," %d %d %d %d %d %d %15.3f\n ",
+          fprintf(sortie," %zu %zu %zu %zu %zu %zu %15.3f\n ",
                   i,S_MAX-2*j,k,2*i-NSITES,S_MAX-2*j,
                   2*k-nhsc_max,d[msc]);
         }
