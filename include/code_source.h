@@ -18,7 +18,7 @@
 extern int nhs,s,nhsc;
 extern int sizeC, smax, size2D;
 
-extern double d[NSITES+1][S_MAX+1][nhsc_max+1];
+extern double *d;
 extern int tab[NL+2][NC+2], lig[NSITES+1], col[NSITES+1];
 
 

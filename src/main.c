@@ -6,7 +6,7 @@
 int main(){
   int i,j,k;
 
-  sizeC = nhsc_max;
+  sizeC = nhsc_max+1;
   if (sizeC < NC + 2 * NL) sizeC = NC + 2 * NL;
 
   smax = S_MAX;
@@ -14,14 +14,20 @@ int main(){
 
   size2D = size_2D(NL,NC, sizeC);
 
+  d = malloc((size_t)size2D * sizeof(*d));
+  if (d==NULL){
+    fprintf(stderr, "erreur lors du malloc de d\n");
+    exit(1);
+  }
+
  	init_config();
   init_densite();
   ligcol();
 
   montecarlo();
   //imprimer();
+  free(d);
   printf ( "FIN \n");
-  //getchar();
 
   return 0;
 }

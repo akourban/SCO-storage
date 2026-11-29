@@ -1,4 +1,4 @@
-/* 28 fev 2017 entropic sampling version modif1:
+/* 28 fev 2017 entropic sampling version modifée:
 "s" garder comme (s+S_MAX)/2 for 2D rectangular NLxNC avec NC>=NL
 (nhs,s,nhsc) en travaillant avec un réseau (NL+2)*(NC+2) */
 #include <stdio.h>
@@ -9,7 +9,7 @@
 int nhs,s,nhsc;
 int sizeC, smax, size2D;
 
-double d[NSITES+1][S_MAX+1][nhsc_max+1];
+double *d = NULL;
 int tab[NL+2][NC+2], lig[NSITES+1], col[NSITES+1];
 
 
@@ -91,6 +91,21 @@ int index_2D(int m, int s, int c, int n, int sizeC, int smax, int size2D){
   return k;
 }
 
+static int indice_etat(int m, int s, int c){
+  if (m<0||m>NSITES||s<-S_MAX||s>S_MAX||(S_MAX-s)%2!=0||c<0||c>=sizeC){
+    return -1;
+  }
+
+  int ss = (S_MAX-s)/2;
+  int k = index_2D(m, ss,c, NSITES,sizeC,smax,size2D);
+  
+  if (k >= 0 && k < size2D){
+    return k;
+  } else {
+    return -1;
+  }
+}
+
 void init_config(){
   int i,j,s_v;
   nhs=0;
@@ -137,10 +152,9 @@ void init_config(){
 
 void init_densite(){
    int i,j,k;
-   for (i=0;i<=NSITES;i++)
-      for (j=0;j<=S_MAX;j++)
-          for (k=0; k<=nhsc_max;k++)
-             d[i][j][k]=1.;
+   for (size_t msc=0; msc < size2D; msc++){
+    d[msc] = 1.;
+   }
 }
 
 void ligcol(){
@@ -156,52 +170,62 @@ void ligcol(){
 }
 
 void imprimer(){
-  int i,j,k,n1=0,aux;
-  FILE *psortie;
+  int i,j,k,n1=0,msc;
+  FILE *sortie;
 
-  psortie=fopen("r6_6_mod.dat","w+");
+  sortie=fopen("r6_6_mod.dat","w+");
 
-  if (psortie==NULL){
+  if (sortie==NULL){
     printf("erreur à l'ouverture");
     exit(1);
   }
 
   for (i=0;i<=NSITES;i++)
     for (j=0;j<=S_MAX;j++)
-      for (k=0; k<=nhsc_max;k++)
-        if (d[i][j][k] !=1.) n1++;
-  fprintf(psortie,"%d\n",n1);
-  printf(" \n nombre de lignes de densité %d\n", n1);
+      for (k=0;k<=nhsc_max;k++){
+        msc=index_2D(i,j,k,NSITES,sizeC,smax,size2D);
+        if (msc>=0 && msc<size2D && d[msc]!=1.)
+          n1++;
+      }
 
+  fprintf(sortie,"%d\n",n1);
+  printf(" \n nombre de lignes de densité %d\n",n1);
 
   for (i=0;i<=NSITES;i++)
     for (j=0;j<=S_MAX;j++)
-      for (k=0; k<=nhsc_max;k++)
-        if (d[i][j][k] !=1.){
-          fprintf(psortie," %d %d %d %d %d %d %15.3f\n ",i,j*2-S_MAX, k, 2*i-NSITES, j*2-S_MAX,2*k-nhsc_max,d[i][j][k]);
+      for (k=0;k<=nhsc_max;k++){
+        msc=index_2D(i,j,k,NSITES,sizeC,smax,size2D);
+        if (msc>=0 && msc<size2D && d[msc]!=1.){
+          fprintf(sortie," %d %d %d %d %d %d %15.3f\n ",
+                  i,S_MAX-2*j,k,2*i-NSITES,S_MAX-2*j,
+                  2*k-nhsc_max,d[msc]);
         }
+      }
 
-    printf("%d %d %15.3f\n ",NSITES,S_MAX,d[NSITES][S_MAX][nhsc_max]);
-    fclose(psortie);
+  msc=indice_etat(NSITES,S_MAX,nhsc_max);
+  if (msc>=0)
+    printf("%d %d %15.3f\n",NSITES,S_MAX,d[msc]);
+
+  fclose(sortie);
 }
 
  void montecarlo (){
   int icount=1,i,j,k,is_v,snew,nhsnew,nhscnew,nbre;
   int nrun, irun;
   double r,proba;
-  double h[NSITES+1][S_MAX+1][nhsc_max+1];
+  double *h= malloc((size_t)size2D * sizeof(*h));
+  if (h==NULL){
+    fprintf(stderr,"erreur lors du malloc de h\n");
+    exit(1);
+  }
   double moycarr,carmoy,ety,etyrel,som_h,scar_h,nval,moy,som_d;
 
   printf("\navant while nhs, s, nhsc \n %d %d %d ",nhs,s,nhsc);
 
   while (icount<= NBRE_D){
     /* RAZ de l'histogramme h */
-    for (i=0;i<=NSITES;i++){
-      for (j=0;j<=S_MAX;j++){
-        for (k=0; k<=nhsc_max;k++){
-          h[i][j][k]=1.;
-        }
-      }
+    for (size_t msc=0; msc < size2D; msc++){
+      h[msc]=1.;
     }
 
      /* NPAS_MC*NSITES pas pour construire h[][] en utilisant d[][] */
@@ -228,39 +252,46 @@ void imprimer(){
         nhscnew=nhsc-tab[i][j] ;
       }
 
-      /*printf (" nhs s nhsc  %d %d %d \n",nhs, s, nhsc);
-        printf (" nhsnew snew nhscnew  %d %d %d \n",nhsnew, snew, nhscnew);
-        getchar(); */
-      if (d[nhs][(s+S_MAX)/2][nhsc] >= d[nhsnew][(snew+S_MAX)/2][nhscnew]){
+      int idx = indice_etat(nhs,s,nhsc);
+      int idx_new = indice_etat(nhsnew,snew,nhscnew);
+
+      if (idx<0 ||idx_new<0){
+        fprintf(stderr, "hors limite\n");
+        free(h);
+        exit(1);
+      }
+      
+      if (d[idx] >= d[idx_new]){
         tab[i][j]=-tab[i][j];
         nhs=nhsnew;
         s=snew;
         nhsc=nhscnew;
+        idx = idx_new;
       }else{
-        proba=d[nhs][(s+S_MAX)/2][nhsc]/d[nhsnew][(snew+S_MAX)/2][nhscnew] ;
+        proba=d[idx]/d[idx_new] ;
         r=(double)rand()/(RAND_MAX+1.) ;
         if ( r < proba ){
           tab[i][j]=-tab[i][j];
           nhs=nhsnew;
           s=snew;
           nhsc=nhscnew;
+          idx = idx_new;
         }
       }
-      h[nhs][(s+S_MAX)/2][nhsc] +=1;
+      h[idx] +=1.;
     }
 
          /* on regarde h */
     som_h=0.;
     scar_h=0.;
     nval=0.;
-    for (i=0;i<=NSITES;i++)
-      for (j=0;j<=S_MAX;j++)
-        for (k=0; k<=nhsc_max;k++)
-          if (h[i][j][k]!=1){
-            nval++;
-            som_h+=h[i][j][k];
-            scar_h+= h[i][j][k]*h[i][j][k];
-          }
+    for (size_t msc=0; msc < size2D; msc++){
+      if (h[msc]!=1){
+        nval++;
+        som_h+=h[msc];
+        scar_h+=h[msc]*h[msc];
+      }
+    }
 
     moy=som_h/nval;
     moycarr=scar_h/nval;
@@ -270,23 +301,23 @@ void imprimer(){
     printf("\n étape n°%d, écart-type relatif=%lf \n",icount,etyrel);
     som_d=0;
 
-    /* on améliore d */
-    for (i=0;i<=NSITES;i++)
-      for (j=0;j<=S_MAX;j++)
-        for (k=0; k<=nhsc_max;k++){
-          d[i][j][k]=d[i][j][k]*h[i][j][k];
-          if (d[i][j][k]!=1)
-            som_d+=d[i][j][k];
-        }
 
-    for (i=0;i<=NSITES;i++)
-      for (j=0;j<=S_MAX;j++)
-        for (k=0; k<=nhsc_max;k++)
-          if (d[i][j][k] !=1){
-              d[i][j][k]=d[i][j][k]/som_d;
-              d[i][j][k] = d[i][j][k]* pow(2,NSITES);
-          }
+    /* on améliore d */
+    for (size_t msc=0; msc < size2D; msc++){
+      d[msc]*=h[msc];
+      if (d[msc]!=1){
+        som_d+=d[msc];
+      }
+    }
+
+    for (size_t msc=0; msc < size2D; msc++){
+      if (d[msc]!=1){
+        d[msc]=d[msc]/som_d;
+        d[msc] = d[msc]*pow(2,NSITES);
+      }
+    }
 
     icount+=1;
   }
+  free(h);
 }
