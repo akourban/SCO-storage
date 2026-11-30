@@ -1,3 +1,4 @@
+
 # Optimisation du stockage de donnée d'un code Monte-Carlo pour le calcul de la densité d'état à transition de spin
 
 ## Composition du groupe
@@ -30,16 +31,17 @@ Depuis la racine du projet :
 ./build/mces
 ```
 
-## Avancement au 28 novembre 2026
+## Avancement au 30 novembre 2026
 
-- Début du nettoyage et de la réorganisation du code source.
+- Nettoyage et réorganisation du code source.
 - Création du dossier `include` et du fichier d’en-tête `code_source.h`.
 - Séparation de `main()` dans `src/main.c`.
 - Mise en place de CMake pour compiler le projet.
 - Passage des tableaux de densité et de l’histogramme en `double` (anciennement float).
+- remplacement des tableaux tridimensionnels de d et h par les fonctions size_2D et index_2D 
+- Comparaison entre la sortie dyprosco et la sortie du code_source
 
 ### À poursuivre
-- Tableaux `d` et `h` encore tridimensionnels ; les fonctions size2D et index2D ne sont pas encore utilisées pour les remplacer.
-- Continuer le nettoyage et vérifier la compilation après chaque modification.
+
 - Commencer le rapport (à rendre pour le 18/12)
-- 
+
