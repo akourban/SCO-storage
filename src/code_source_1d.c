@@ -191,12 +191,12 @@ void imprimer(){
   fprintf(sortie,"%d\n",n1);
   printf(" \n nombre de lignes de densité %d\n",n1);
 
-  for (size_t i=0;i<=NSITES;i++)
-    for (size_t j=0;j<=S_MAX;j++)
-      for (size_t k=0;k<=nhsc_max;k++){
+  for (int i=0;i<=NSITES;i++)
+    for (int j=0;j<=S_MAX;j++)
+      for (int k=0;k<=nhsc_max;k++){
         msc=index_2D(i,j,k,NSITES,sizeC,smax,size2D);
         if (msc>=0 && msc<size2D && d[msc]!=1.){
-          fprintf(sortie," %zu %zu %zu %zu %zu %zu %15.3f\n ",
+          fprintf(sortie," %d %d %d %d %d %d %15.3f\n ",
                   i,S_MAX-2*j,k,2*i-NSITES,S_MAX-2*j,
                   2*k-nhsc_max,d[msc]);
         }

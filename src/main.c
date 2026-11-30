@@ -25,7 +25,7 @@ int main(){
   ligcol();
 
   montecarlo();
-  //imprimer();
+  imprimer();
   free(d);
   printf ( "FIN \n");
 
