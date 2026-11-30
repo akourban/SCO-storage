@@ -5,8 +5,8 @@
 #include <math.h>
 #include <stdlib.h>
 
-#define NL 3
-#define NC 3
+#define NL 4
+#define NC 4
 #define NSITES NL*NC
 
 #define nhsc_max (NC*2+(NL-2)*2)

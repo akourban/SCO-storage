@@ -173,7 +173,7 @@ void imprimer(){
   int i,j,k,n1=0,msc;
   FILE *sortie;
 
-  sortie=fopen("r6_6_mod.dat","w+");
+  sortie=fopen("output4_4.csv","w+");
 
   if (sortie==NULL){
     printf("erreur à l'ouverture");
