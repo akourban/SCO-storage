@@ -21,9 +21,6 @@ extern int sizeC, smax, size2D;
 extern double *d;
 extern int tab[NL+2][NC+2], lig[NSITES+1], col[NSITES+1];
 
-
-
-
 void init_config();
 void init_densite();
 void ligcol();
@@ -31,6 +28,5 @@ void montecarlo();
 void imprimer();
 int size_2D(int n1, int n2, int sizeC);
 int index_2D(int m, int s, int c, int n, int sizeC, int smax, int size2D);
-
 
 #endif
