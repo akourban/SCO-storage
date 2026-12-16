@@ -91,7 +91,7 @@ int index_2D(int m, int s, int c, int n, int sizeC, int smax, int size2D){
   return k;
 }
 
-static int indice_etat(int m, int s, int c){
+int indice_etat(int m, int s, int c){
   if (m<0||m>NSITES||s<-S_MAX||s>S_MAX||(S_MAX-s)%2!=0||c<0||c>=sizeC){
     return -1;
   }
@@ -107,7 +107,7 @@ static int indice_etat(int m, int s, int c){
 }
 
 void init_config(){
-  int i,j,s_v;
+  int s_v;
   nhs=0;
   s=0;
   nhsc=0;
@@ -151,14 +151,13 @@ void init_config(){
  }
 
 void init_densite(){
-   int i,j,k;
    for (size_t msc=0; msc < size2D; msc++){
     d[msc] = 1.;
    }
 }
 
 void ligcol(){
-  int i,j,k,ii;
+  int ii;
   ii=1;
   for (size_t i=1;i<=NL;i++){
     for (size_t j=1;j<=NC;j++){
@@ -170,7 +169,7 @@ void ligcol(){
 }
 
 void imprimer(){
-  int i,j,k,n1=0,msc;
+  int n1=0,msc;
   FILE *sortie;
 
   sortie=fopen("output4_4.csv","w+");
@@ -180,9 +179,9 @@ void imprimer(){
     exit(1);
   }
 
-  for (size_t i=0;i<=NSITES;i++)
-    for (size_t j=0;j<=S_MAX;j++)
-      for (size_t k=0;k<=nhsc_max;k++){
+  for (int i=0;i<=NSITES;i++)
+    for (int j=0;j<=S_MAX;j++)
+      for (int k=0;k<=nhsc_max;k++){
         msc=index_2D(i,j,k,NSITES,sizeC,smax,size2D);
         if (msc>=0 && msc<size2D && d[msc]!=1.)
           n1++;
@@ -210,7 +209,7 @@ void imprimer(){
 }
 
  void montecarlo (){
-  int icount=1,i,j,k,is_v,snew,nhsnew,nhscnew,nbre;
+  int icount=1,i,j,is_v,snew,nhsnew,nhscnew,nbre;
   int nrun, irun;
   double r,proba;
   double *h= malloc((size_t)size2D * sizeof(*h));
@@ -218,11 +217,12 @@ void imprimer(){
     fprintf(stderr,"erreur lors du malloc de h\n");
     exit(1);
   }
-  double moycarr,carmoy,ety,etyrel,som_h,scar_h,nval,moy,som_d;
+  double moycarr,carmoy,ety,som_h,scar_h,nval,moy,som_d;
+  double etyrel = 1.0;
 
   printf("\navant while nhs, s, nhsc \n %d %d %d ",nhs,s,nhsc);
 
-  while (icount<= NBRE_D){
+  while (icount<= NBRE_D && etyrel > ETYREL){
     /* RAZ de l'histogramme h */
     for (size_t msc=0; msc < size2D; msc++){
       h[msc]=1.;

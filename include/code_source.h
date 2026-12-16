@@ -10,10 +10,13 @@
 #define NSITES NL*NC
 
 #define nhsc_max (NC*2+(NL-2)*2)
-#define NBRE_D 6
 #define S_MAX   (NL*(NC-1)+NC*(NL-1))
 
-#define NPAS_MC 100000
+
+
+#define NBRE_D 50
+#define NPAS_MC 50000000
+#define ETYREL 0.01
 
 extern int nhs,s,nhsc;
 extern int sizeC, smax, size2D;
@@ -28,5 +31,6 @@ void montecarlo();
 void imprimer();
 int size_2D(int n1, int n2, int sizeC);
 int index_2D(int m, int s, int c, int n, int sizeC, int smax, int size2D);
+int indice_etat(int m, int s, int c);
 
 #endif

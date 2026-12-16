@@ -2,9 +2,12 @@
 #include <math.h>
 #include <stdlib.h>
 #include "code_source.h"
+#include "comparaison.h"
+#define SEED 50
 
 int main(){
   int i,j,k;
+  srand(SEED);
 
   sizeC = nhsc_max+1;
   if (sizeC < NC + 2 * NL) sizeC = NC + 2 * NL;
@@ -26,6 +29,7 @@ int main(){
 
   montecarlo();
   imprimer();
+  comparer_dyprosco("output-original-4x4.csv", "erreurs_apres.csv");
   free(d);
   printf ( "FIN \n");
 
