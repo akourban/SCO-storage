@@ -35,6 +35,3 @@ int index_2D(int m, int s, int c, int n, int sizeC, int smax, int size2D);
 int indice_etat(int m, int s, int c);
 
 #endif 
-
-// Faire un historique des ecarts types trouvé et ensuite faire un graphique
-// pour en montrer l'évolution

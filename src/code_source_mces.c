@@ -1,11 +1,7 @@
-/* 28 fev 2017 entropic sampling version modifée:
-"s" garder comme (s+S_MAX)/2 for 2D rectangular NLxNC avec NC>=NL
-(nhs,s,nhsc) en travaillant avec un réseau (NL+2)*(NC+2) */
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
 #include "code_source.h"
-
 
 int nhs,s,nhsc;
 int sizeC, smax, size2D;
@@ -14,7 +10,13 @@ double etyrel;
 double *d = NULL;
 int tab[NL+2][NC+2], lig[NSITES+1], col[NSITES+1];
 
-
+/** 
+*  @brief Calcul du nombre de cases nécessaires pour stocker les états 2D.
+*  @param n1 Nombre de lignes du réseau.
+*  @param n2 Nombre de colonnes du réseau.
+*  @param sizeC Taille de la dimension C.
+*  @return Nombre de cases nécessaires pour stocker les états 2D.
+*/
 int size_2D(int n1, int n2, int sizeC){
   int n, smax, ll, rs;
   n = n1*n2;
@@ -33,6 +35,18 @@ int size_2D(int n1, int n2, int sizeC){
   }
 }
 
+
+/**
+* @brief Calcul de l'indice dans le tableau 2D pour un état donné
+* @param m Nombre de spins positifs (+1)
+* @param s Somme des interactions entre les spins voisins
+* @param c Nombre de spins positifs (+1) sur le bord
+* @param n Nombre total de sites
+* @param sizeC Taille du bloc mémoire réservé à la variable c pour chaque couple (m, s)
+* @param smax Valeur maximale de la somme des spins
+* @param size2D Taille totale du tableau 1D linéarisé
+* @return Indice dans le tableau 2D pour l'état donné (-1 si l'état est hors limites)
+*/
 int index_2D(int m, int s, int c, int n, int sizeC, int smax, int size2D){
   int k;
   int sizeP1, ll;
@@ -93,6 +107,14 @@ int index_2D(int m, int s, int c, int n, int sizeC, int smax, int size2D){
   return k;
 }
 
+
+/**
+* @brief Calcul de l'indice de l'état dans le tableau 1D linéarisé
+* @param m Nombre de spins positifs (+1)
+* @param s Somme des interactions entre les spins voisins
+* @param c Nombre de spins positifs (+1) sur le bord
+* @return Indice de l'état dans le tableau 1D linéarisé (-1 si l'état est hors limites)
+*/
 int indice_etat(int m, int s, int c){
   if (m<0||m>NSITES||s<-S_MAX||s>S_MAX||(S_MAX-s)%2!=0||c<0||c>=sizeC){
     return -1;
@@ -108,6 +130,12 @@ int indice_etat(int m, int s, int c){
   }
 }
 
+
+/**
+* @brief Initialise aléatoirement la grille de spins, 
+* calcule les grandeurs initiales (nhs, s, nhsc) 
+* et affiche la configuration.
+*/
 void init_config(){
   int s_v;
   nhs=0;
@@ -150,14 +178,22 @@ void init_config(){
       for (size_t j=0;j<=NC+1;j++)
         printf( "%3d ", tab[i][j]);
     }
- }
+}
 
+
+/**
+ * @brief Initialise toutes les cases du tableau de densité d'états à 1.0 après son allocation.
+*/
 void init_densite(){
    for (size_t msc=0; msc < size2D; msc++){
     d[msc] = 1.;
    }
 }
 
+/**
+* @brief Remplit les tableaux lig et col pour associer à chaque numéro 
+* de site ses coordonnées dans la grille.
+*/
 void ligcol(){
   int ii;
   ii=1;
@@ -170,6 +206,10 @@ void ligcol(){
   }
 }
 
+/**
+* @brief Sauvegarde la densité d'états dans un fichier CSV et affiche 
+* le nombre de lignes ainsi que l'état maximal en console.
+*/
 void imprimer(){
   int n1=0,msc;
   FILE *sortie;
@@ -209,6 +249,12 @@ void imprimer(){
 
   fclose(sortie);
 }
+
+
+/**
+* @brief Calcule de façon itérative la densité d'états en utilisant Monte Carlo Entropic Sampling 
+* (MCES) jusqu'à ce que l'écart-type relatif soit inférieur à un seuil donné.
+*/
 
  void montecarlo (){
   int icount=1,i,j,is_v,snew,nhsnew,nhscnew,nbre;

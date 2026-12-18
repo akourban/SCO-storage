@@ -4,6 +4,12 @@
 #include "code_source.h"
 #include "comparaison.h"
 
+/**
+ * @brief Compare deux valeurs réelles pour leur tri croissant.
+ * @param a Première valeur à comparer.
+ * @param b Seconde valeur à comparer.
+ * @return Une valeur négative, nulle ou positive selon l'ordre des valeurs.
+ */
 static int compare_double(const void *a, const void *b) {
     double da = *(const double *)a;
     double db = *(const double *)b;
@@ -13,6 +19,12 @@ static int compare_double(const void *a, const void *b) {
     return 0;
 }
 
+/**
+ * @brief Compare les valeurs MCES aux valeurs de référence et calcule les erreurs.
+ * @param file Fichier contenant les valeurs de référence.
+ * @param fichier_csv Fichier CSV de sortie.
+ * @param etyrel Écart-type relatif utilisé pour l'historique.
+ */
 void comparer_dyprosco(const char *file, const char *fichier_csv, double etyrel) {
     FILE *f = fopen(file, "r");
     if (f == NULL) {
@@ -113,7 +125,4 @@ void comparer_dyprosco(const char *file, const char *fichier_csv, double etyrel)
 
     free(tab_err_rel);
     
-
-
-    free(tab_err_rel);
 }

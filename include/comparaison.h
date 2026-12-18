@@ -3,5 +3,4 @@
 
 void comparer_dyprosco(const char *file, const char * out, double etyrel);
 
-
 #endif

@@ -31,17 +31,4 @@ Depuis la racine du projet :
 ./build/mces
 ```
 
-## Avancement au 30 novembre 2026
-
-- Nettoyage et réorganisation du code source.
-- Création du dossier `include` et du fichier d’en-tête `code_source.h`.
-- Séparation de `main()` dans `src/main.c`.
-- Mise en place de CMake pour compiler le projet.
-- Passage des tableaux de densité et de l’histogramme en `double` (anciennement float).
-- remplacement des tableaux tridimensionnels de d et h par les fonctions size_2D et index_2D 
-- Comparaison entre la sortie dyprosco et la sortie du code_source
-
-### À poursuivre
-
-- Commencer le rapport (à rendre pour le 18/12)
 
