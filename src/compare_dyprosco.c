@@ -13,7 +13,7 @@ static int compare_double(const void *a, const void *b) {
     return 0;
 }
 
-void comparer_dyprosco(const char *file, const char *fichier_csv) {
+void comparer_dyprosco(const char *file, const char *fichier_csv, double etyrel) {
     FILE *f = fopen(file, "r");
     if (f == NULL) {
         fprintf(stderr, "Le fichier %s n'existe pas ou le nom est incorrect\n", file);
@@ -72,7 +72,7 @@ void comparer_dyprosco(const char *file, const char *fichier_csv) {
         }
         nb_erreurs++;
 
-        fprintf(csv, "%d,%d,%d,%.6f,%.6f,%.8f\n", M, s_val, C, x, x_chapeau, err_rel);
+        fprintf(csv, "%d,%d,%d,%.6f,%.6f,%.8e\n", M, s_val, C, x, x_chapeau, err_rel);
     }
 
     fclose(f);
@@ -91,13 +91,29 @@ void comparer_dyprosco(const char *file, const char *fichier_csv) {
         double err_avant = sqrt(somme_diff2) / sqrt(somme_x2);
 
         printf("Etats compares            : %d\n", nb_erreurs);
-        printf("Erreur avant (L2)         : %.6f (%.3f %%)\n", err_avant, err_avant * 100.0);
-        printf("Erreur absolue moyenne    : %.6f\n", somme_err_abs / nb_erreurs);
-        printf("Erreur relative moyenne   : %.3f %%\n", (somme_err_rel / nb_erreurs) * 100.0);
-        printf("Erreur relative mediane   : %.3f %%\n", mediane * 100.0);
-        printf("Erreur relative min       : %.4f %%\n", tab_err_rel[0] * 100.0);
-        printf("Erreur relative max       : %.3f %%\n", tab_err_rel[nb_erreurs - 1] * 100.0);
+        printf("Erreur avant (L2)         : %.6e\n", err_avant);
+        printf("Erreur absolue moyenne    : %.6e\n", somme_err_abs / nb_erreurs);
+        printf("Erreur relative moyenne   : %.6e\n", somme_err_rel / nb_erreurs);
+        printf("Erreur relative mediane   : %.6e\n", mediane);
+        printf("Erreur relative min       : %.6e\n", tab_err_rel[0]);
+        printf("Erreur relative max       : %.6e\n", tab_err_rel[nb_erreurs - 1]);
     }
+
+    FILE *hist = fopen("historique_etyrel.csv", "a");
+    if (hist == NULL) {
+        fprintf(stderr, "Impossible d'ouvrir historique_etyrel.csv\n");
+    } else {
+        fseek(hist, 0, SEEK_END);
+        if (ftell(hist) == 0) {
+            fprintf(hist, "NPAS_MC,NBRE_D,etyrel\n");
+        }
+        fprintf(hist, "%d,%d,%.8e\n", NPAS_MC, NBRE_D, etyrel);
+        fclose(hist);
+    }
+
+    free(tab_err_rel);
+    
+
 
     free(tab_err_rel);
 }

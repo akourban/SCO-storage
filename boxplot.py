@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-err_rel = np.loadtxt("erreurs_apres.csv", delimiter=",", skiprows=1, usecols=5) * 100
+err_rel = np.loadtxt("erreurs_avant.csv", delimiter=",", skiprows=1, usecols=5) * 100
 
 plt.figure(figsize=(5, 5))  
 

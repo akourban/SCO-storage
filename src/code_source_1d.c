@@ -6,8 +6,10 @@
 #include <stdlib.h>
 #include "code_source.h"
 
+
 int nhs,s,nhsc;
 int sizeC, smax, size2D;
+double etyrel;
 
 double *d = NULL;
 int tab[NL+2][NC+2], lig[NSITES+1], col[NSITES+1];
@@ -211,6 +213,7 @@ void imprimer(){
  void montecarlo (){
   int icount=1,i,j,is_v,snew,nhsnew,nhscnew,nbre;
   int nrun, irun;
+
   double r,proba;
   double *h= malloc((size_t)size2D * sizeof(*h));
   if (h==NULL){
@@ -218,7 +221,7 @@ void imprimer(){
     exit(1);
   }
   double moycarr,carmoy,ety,som_h,scar_h,nval,moy,som_d;
-  double etyrel = 1.0;
+  etyrel = 1.0;
 
   printf("\navant while nhs, s, nhsc \n %d %d %d ",nhs,s,nhsc);
 

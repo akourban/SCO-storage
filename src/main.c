@@ -29,7 +29,7 @@ int main(){
 
   montecarlo();
   imprimer();
-  comparer_dyprosco("output-original-4x4.csv", "erreurs_apres.csv");
+  comparer_dyprosco("output-original-4x4.csv", "erreurs_avant.csv",etyrel);
   free(d);
   printf ( "FIN \n");
 

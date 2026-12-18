@@ -14,12 +14,13 @@
 
 
 
-#define NBRE_D 50
-#define NPAS_MC 50000000
+#define NBRE_D 500
+#define NPAS_MC 60000
 #define ETYREL 0.01
 
 extern int nhs,s,nhsc;
 extern int sizeC, smax, size2D;
+extern double etyrel;
 
 extern double *d;
 extern int tab[NL+2][NC+2], lig[NSITES+1], col[NSITES+1];
@@ -33,4 +34,7 @@ int size_2D(int n1, int n2, int sizeC);
 int index_2D(int m, int s, int c, int n, int sizeC, int smax, int size2D);
 int indice_etat(int m, int s, int c);
 
-#endif
+#endif 
+
+// Faire un historique des ecarts types trouvé et ensuite faire un graphique
+// pour en montrer l'évolution
