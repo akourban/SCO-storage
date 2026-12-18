@@ -11,7 +11,7 @@ set(COMMON_COMPILE_FLAGS
     $<$<CONFIG:Release>:-Wall -Wextra -O3 -DNDEBUG>
 )
 
-add_executable(mces src/main.c src/code_source_1d.c src/compare_dyprosco.c)
+add_executable(mces src/main.c src/code_source_mces.c src/compare_dyprosco.c)
 target_include_directories(mces PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(mces PRIVATE m)
 
